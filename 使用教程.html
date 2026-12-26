@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>LBEE 进度查看器 · 使用教程</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#33242d;--dim:#93808a;--acc:#c7587e;--bg:#f7f2f5;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.75}
+.wrap{max-width:900px;margin:0 auto;padding:34px 22px 70px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:20px}
+.card{background:#fff;border-radius:16px;padding:18px 24px;margin-bottom:16px;box-shadow:0 1px 3px rgba(60,30,45,.08)}
+h2{font-size:17px;margin:2px 0 10px;color:#6f4f5d}
+h3{font-size:14px;margin:16px 0 4px;color:#8a5a6c}
+p,li{font-size:14px}
+ul,ol{padding-left:22px;margin:6px 0}
+code{background:#f7eef2;border-radius:5px;padding:1px 6px;font-size:13px;color:#8a4f65}
+.kbd{display:inline-block;background:#f3e6eb;border-radius:6px;padding:0 6px;font-size:12px}
+.tip{background:#fdf3f7;border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:8px 14px;margin:10px 0;font-size:13px;color:#70485a}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+td,th{padding:6px 10px;border-bottom:1px solid #f3e6eb;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:12px}
+.small{font-size:12px;color:var(--dim)}
+.badge{display:inline-block;background:#fff;border:1px solid #f0dfe6;border-radius:999px;padding:2px 12px;font-size:12px;color:#7c5a68;margin:0 6px 6px 0}
+.foot{font-size:12px;color:var(--dim);margin-top:24px;text-align:center}
+</style>
+<div class="wrap">
+<h1>LBEE 进度查看器 · 使用教程</h1>
+<div class="sub">Little Busters! English Edition（Steam）· 已读文本进度 / 路线攻略查看器 · 作者 Oya4me</div>
+<div><span class="badge">只读存档，不改游戏</span><span class="badge">原生窗口，不用浏览器</span><span class="badge">自动检测 Steam / 存档</span><span class="badge">v2.9</span></div>
+
+<div class="card">
+<h2>① 这是什么</h2>
+<p>它读取《Little Busters! English Edition》Steam 存档里的<strong>已读文本记录</strong>（<code>data000.dat</code>），显示：</p>
+<ul>
+<li>总进度（已读文本 / 总文本）</li>
+<li>每条路线的进度（铃线、共通线、RF线、沙耶线、佳奈多线、佐佐美线…）</li>
+<li>每条路线的<strong>解锁提示 + 中文攻略要点</strong></li>
+<li>具体场景标题、已读率、分支锚点的已读/未读</li>
+</ul>
+<p class="small">程序只读存档，<strong>不会修改任何游戏文件</strong>，也不会破坏存档。没装补丁、装了补丁（v1.7.4 / v1.7.6 / v1.7.7）都能自动识别。</p>
+</div>
+
+<div class="card">
+<h2>② 怎么运行</h2>
+<h3>方式 A：安装包（推荐）</h3>
+<ol>
+<li>双击 <code>LBEE进度查看器_安装包.exe</code></li>
+<li>弹出确认框，点 <b>是(&amp;Y)</b></li>
+<li>自动安装到 <code>%LOCALAPPDATA%\LBEE进度查看器</code>，并在桌面创建快捷方式「LBEE进度查看器」，然后自动启动程序</li>
+<li>以后从桌面快捷方式启动即可</li>
+</ol>
+<p class=small>卸载：删除 <code>%LOCALAPPDATA%\LBEE进度查看器</code> 文件夹和桌面快捷方式即可（不写注册表、不改系统）。</p>
+<h3>方式 B：压缩包（免安装）</h3>
+<ol>
+<li>把 <code>LBEE进度查看器_v2.9_完整包.zip</code> 解压到任意文件夹</li>
+<li>打开 <code>LBEE进度查看器\LBEE进度查看器.exe</code> 即可</li>
+</ol>
+<p class="tip">系统要求：Windows 10/11（自带 .NET / Tk），<b>不需要装 Python</b>。<br>
+请保持 exe 与旁边的 <code>_internal\</code> 文件夹在一起，不要单独移动 exe。</p>
+</div>
+
+<div class="card">
+<h2>③ 启动时自动做了什么</h2>
+<ol>
+<li>读注册表 <code>HKCU\Software\Valve\Steam</code> 的 Steam 安装路径</li>
+<li>读 <code>steamapps\libraryfolders.vdf</code>，找所有 Steam 库</li>
+<li>在各库里找 <code>…\Little Busters! English Edition\files\SCRIPT.PAK</code>，按 SHA256 判断你的版本（原版 / v1.7.4 / v1.7.6 / v1.7.7）</li>
+<li>在 <code>Steam\userdata\*\635940\remote\data000.dat</code> 里找已读存档；多个账号时取<strong>最后修改时间最新</strong>的那个</li>
+<li>读存档 → 统计 → 显示</li>
+</ol>
+<p class="small">全程无需选择文件。找不到 Steam 时会报错提示。</p>
+</div>
+
+<div class="card">
+<h2>④ 界面怎么看</h2>
+<h3>总览页</h3>
+<ul>
+<li><b>总进度</b>：85.6% 那种大字 + 进度条；下面是已读 / 总文本数</li>
+<li><b>路线卡片</b>（12 条）：角色头像、路线名、已读率、进度条、已读/总数</li>
+<li><b>「线路提示」卡片</b>（谦吾头像）：点它 → <b>线路提示合集</b>（全部路线的解锁条件 + 中文攻略要点 + 攻略链接）</li>
+</ul>
+<h3>路线页（点路线卡片）</h3>
+<ul>
+<li>先显示：路线名、场景数、已读文本数、<b>解锁提示</b>、<b>攻略要点</b>（来自《知识导图笔记》）</li>
+<li>点 <b>「查看该路线的场景列表 →」</b> 才展开场景列表；再点「收起场景列表 ▲」收回</li>
+</ul>
+<h3>场景列表 → 锚点</h3>
+<ul>
+<li>每行：角色头像、场景中文标题、首句、SEEN 编号、锚点 已读/总数、已读/文本数、进度条、百分比</li>
+<li><b>单击场景行</b> → 进入该场景的<b>分支锚点</b>视图（中文台词，● 已读 / ○ 未读）</li>
+<li>左上角 <b>← 返回场景列表</b> 回去</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>⑤ 防剧透机制</h2>
+<ul>
+<li><b>未读场景</b>（已读=0）：列表里显示「未解锁场景 · 尚未读过」，隐藏标题；点击会弹出<strong>库特的提醒</strong>确认框，点「要看」才显示</li>
+<li><b>已读场景里的未读锚点</b>：显示为灰色 <code>○ #364 → 363 [未读] 点击查看（可能剧透）</code></li>
+<li>点它 → 库特确认 → <strong>临时显示 5 秒</strong>后自动恢复为「未读」</li>
+<li>重复查看需要重新确认（不会记住"已看过"）</li>
+</ul>
+<p class="small">设计目的：让你自己决定要不要看未读内容；默认不剧透。</p>
+</div>
+
+<div class="card">
+<h2>⑥ 常见问题</h2>
+<h3>Q：提示找不到 Steam / 存档？</h3>
+<p>确认游戏是通过 Steam 安装并运行过一次；<code>Steam\userdata\&lt;id&gt;\635940\remote\data000.dat</code> 存在即可。<br>
+多个 Steam 账号时，程序会自动取最新修改的 data000.dat。</p>
+<h3>Q：我没打补丁 / 我打的是旧版补丁，也能用吗？</h3>
+<p>能。程序按 SCRIPT.PAK 的 SHA256 自动判断版本（v1.7.4 / v1.7.6 / v1.7.7 / 官方中文基线）。</p>
+<h3>Q：补丁改过的场景百分比怎么偏低？</h3>
+<p>那 10 个场景（库特线、叶留佳线等）的旧存档位图是按补丁前的文本编号记的，程序做了换算，所以显示的是<strong>估算下限</strong>。</p>
+<h3>Q：为什么有 47 个「无文本」场景不见了？</h3>
+<p>那些是战斗/演出的空白脚本（0 条文本），不影响进度，已从统计剔除。</p>
+<h3>Q：我游戏里又读了新进度，窗口数字没变？</h3>
+<p>关闭窗口再重新打开（程序启动时读取 data000.dat）。</p>
+<h3>Q：窗口很小 / 字看不清？</h3>
+<p>拖动窗口边角可以放大（最小 900×600），滚轮可滚动。</p>
+</div>
+
+<div class="card">
+<h2>⑦ 数据来源与致谢</h2>
+<ul>
+<li>已读判定：Steam 存档 <code>data000.dat</code> 的 kidoku 位图 + <code>SCRIPT.PAK</code> 文本表</li>
+<li>分支锚点：<code>branches.txt</code>（LBEX全剧情分支V1.0）对齐到 LBEE 文本序号（7,511 条锚点）</li>
+<li>路线 / 场景标题：branches.txt 章节名 + LBEE 中文首句</li>
+<li>角色头像：VNDB 角色页（<a href="https://vndb.org/v5/chars">vndb.org/v5/chars</a>）</li>
+<li>攻略要点：OCR 自 Oya4me 分享的《知识导图笔记》（QQ 闪传），以及 <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3127423271">Steam 中文攻略</a>、<a href="https://www.bilibili.com/read/mobile?id=25202521">B站攻略</a></li>
+</ul>
+<p class="small">作者：Oya4me　·　本工具为同人进度查看器，仅供学习交流；游戏版权归 Key / VisualArts / Prototype 所有。</p>
+</div>
+
+<div class="foot">© Oya4me · LBEE 进度查看器 v2.9</div>
+</div>
+</html>
