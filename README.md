@@ -29,8 +29,8 @@
 
 | 文件 | 用法 |
 |---|---|
-| `LBEE进度查看器_安装包.exe` | 双击 → 弹窗点「是」→ 自动安装到 `%LOCALAPPDATA%\LBEE进度查看器`、创建桌面快捷方式并启动 |
-| `LBEE进度查看器_v2.9_完整包.zip` | 免安装：解压后运行 `LBEE进度查看器\LBEE进度查看器.exe` |
+| `LBEE-Progress-Viewer-v2.9-setup.exe` | 双击 → 弹窗点「是」→ 自动安装到 `%LOCALAPPDATA%\LBEE进度查看器`、创建桌面快捷方式并启动 |
+| `LBEE-Progress-Viewer-v2.9-portable.zip` | 免安装：解压后运行 `LBEE进度查看器\LBEE进度查看器.exe` |
 
 > 程序未签名，Windows 可能提示「无法验证发布者 / 已保护你的电脑」→ 点「更多信息 → 仍要运行」即可。
 > 卸载：删除 `%LOCALAPPDATA%\LBEE进度查看器` 文件夹和桌面快捷方式（不写注册表）。
