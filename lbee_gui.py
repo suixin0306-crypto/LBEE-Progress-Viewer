@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -21,11 +23,11 @@ INK = "#33242d"
 ACC = "#c7587e"
 DIM = "#93808a"
 TRACK = "#f3e6eb"
-COLORS = {"小毬线": "#f3b98b", "叶留佳线": "#f39ab4", "来谷线": "#8a86dd", "铃线": "#efc96a",
+COLORS = {"小毬线": "#f3b98b", "叶留佳线": "#f39ab4", "来谷线": "#8a86dd", "铃线": "#c9a07a",
           "美鱼线": "#8fc8e0", "库特线": "#e08a8a", "佐佐美线": "#b9a0e8", "沙耶线": "#7f86cf",
           "佳奈多线": "#b45fc4", "共通线": "#c9a5b6", "RF线": "#7cc7bd", "其他/短篇": "#c9bfb0", "其他/番外": "#c9bfb0",
           "无文本（战斗/演出）": "#d8cfd4"}
-BAR = {"小毬线": "#e59a5f", "叶留佳线": "#e06d92", "来谷线": "#6f6fd0", "铃线": "#d9a93a", "美鱼线": "#5fa8cc", "库特线": "#cc6c6c", "佐佐美线": "#9578d4", "沙耶线": "#5a62b8", "佳奈多线": "#b45fc4", "共通线": "#b0859a", "RF线": "#2f9e8f", "其他/短篇": "#a89b8a", "其他/番外": "#a89b8a", "无文本（战斗/演出）": "#b8adb3"}
+BAR = {"小毬线": "#e59a5f", "叶留佳线": "#e06d92", "来谷线": "#6f6fd0", "铃线": "#a9714b", "美鱼线": "#5fa8cc", "库特线": "#cc6c6c", "佐佐美线": "#9578d4", "沙耶线": "#5a62b8", "佳奈多线": "#b45fc4", "共通线": "#b0859a", "RF线": "#2f9e8f", "其他/短篇": "#a89b8a", "其他/番外": "#a89b8a", "无文本（战斗/演出）": "#b8adb3"}
 IMG_SLUG = {"小毬线": "komari", "叶留佳线": "haruka", "来谷线": "kurugaya", "铃线": "rin",
             "美鱼线": "mio", "库特线": "kud", "佐佐美线": "sasami", "沙耶线": "saya",
             "佳奈多线": "kanata", "共通线": "riki", "RF线": "kyousuke", "其他/短篇": "masato"}
@@ -160,6 +162,14 @@ class App(tk.Tk):
         self.show_scenes = False
         self.peek = None
         self.peek_job = None
+        self._mtime = None
+        try:
+            self._mtime = os.stat(str(data["save"])).st_mtime_ns
+        except Exception:
+            pass
+        self.last_sync = time.strftime("%H:%M:%S")
+        self.bind("<FocusIn>", self._on_focus)
+        self._poll()
         self.redraw()
 
     def rr(self, x1, y1, x2, y2, r, fill, outline=""):
@@ -181,6 +191,7 @@ class App(tk.Tk):
         mw = self.f_small.measure(d["mode"]) + 26
         self.rr(W - 30 - mw, 22, W - 30, 48, 13, "#ffffff")
         cv.create_text(W - 30 - mw / 2, 35, text=d["mode"], font=self.f_small, fill="#8a6a78")
+        cv.create_text(W - 30, 62, text=f"已同步 {self.last_sync}", anchor="e", font=self.f_small, fill="#b09aa4")
 
         tr = sum(r["rd"] for r in rows); tn = sum(r["tot"] for r in rows)
         pct = 100 * tr / max(tn, 1)
@@ -203,6 +214,37 @@ class App(tk.Tk):
             self.draw_detail(W, rows)
         cv.create_text(W - 30, self._bottom + 24, text="© Oya4me · LBEE 进度查看器", anchor="e", font=self.f_small, fill=DIM)
         cv.configure(scrollregion=(0, 0, W, self._bottom + 60))
+
+    def _on_focus(self, e=None):
+        try:
+            mt = os.stat(str(self.data["save"])).st_mtime_ns
+        except Exception:
+            return
+        if self._mtime is None or mt != self._mtime:
+            self._mtime = mt
+            self._reload()
+
+    def _poll(self):
+        try:
+            mt = os.stat(str(self.data["save"])).st_mtime_ns
+        except Exception:
+            mt = None
+        if mt is not None and mt != self._mtime:
+            self._mtime = mt
+            self._reload()
+        self.after(2000, self._poll)
+
+    def _reload(self):
+        try:
+            d = collect()
+        except Exception:
+            return
+        if not d:
+            return
+        self.data = d
+        self.titles = d.get("titles", {})
+        self.last_sync = time.strftime("%H:%M:%S")
+        self.redraw()
 
     # ---------------- overview: route cards with character images ----------------
     def draw_overview(self, W, rows, overall_pct):
@@ -273,22 +315,8 @@ class App(tk.Tk):
         tr = sum(r["rd"] for r in sel_rows); tn = sum(r["tot"] for r in sel_rows)
         cv.create_text(150, y + 4, text=self.sel, anchor="w", font=self.f_card, fill=INK)
         cv.create_text(150, y + 24, text=f"{len(sel_rows)} 个场景 · 已读 {tr:,} / {tn:,} 条文本", anchor="w", font=self.f_small, fill=DIM)
-        g = self.data.get("guides", {}).get(self.sel, {})
         yy = y + 54
-        if g.get("hint"):
-            it = cv.create_text(150, yy, text="解锁提示：" + g["hint"], anchor="nw", width=W - 380, font=self.f_body, fill="#8a6a78", justify="left")
-            yy = (cv.bbox(it) or (0, yy, 0, yy + 20))[3] + 10
-        if g.get("tip"):
-            it = cv.create_text(150, yy, text="攻略要点：" + g["tip"], anchor="nw", width=W - 380, font=self.f_body, fill="#6f4f5d", justify="left")
-            yy = (cv.bbox(it) or (0, yy, 0, yy + 20))[3] + 10
-        yy += 14
-        self.rr(150, yy, 332, yy + 32, 16, "#ffffff")
-        cv.create_text(241, yy + 16, text=("收起场景列表 ▲" if self.show_scenes else "查看该路线的场景列表 →"), font=self.f_small, fill="#6f4f5d")
-        self.hits.append((150, yy, 332, yy + 32, "__togglescenes__"))
-        yy += 44
-        if self.show_scenes:
-            yy += 8
-            for r in sel_rows:
+        for r in sel_rows:
                 h = 48
                 self.rr(28, yy, W - 28, yy + h, 12, "#ffffff")
                 code = r["name"]; tinfo = self.titles.get(code, {})
@@ -330,7 +358,7 @@ class App(tk.Tk):
         cv.create_text(80, y + 15, text="← 返回总览", font=self.f_small, fill="#6f4f5d")
         self.hits.append((28, y, 132, y + 30, "__back_overview__"))
         cv.create_text(150, y + 6, text="线路提示合集", anchor="w", font=self.f_card, fill=INK)
-        cv.create_text(150, y + 28, text="解锁条件 · 中文攻略要点（点击卡片可进入该路线）", anchor="w", font=self.f_small, fill=DIM)
+        cv.create_text(150, y + 28, text="解锁条件 · 中文攻略要点", anchor="w", font=self.f_small, fill=DIM)
         y += 50
         guides = self.data.get("guides", {})
         groups = {}
@@ -356,7 +384,6 @@ class App(tk.Tk):
             it1 = cv.create_text(tx, gy + 44, text=g.get("hint", ""), anchor="nw", width=cw - 126, font=self.f_small, fill="#6f4f5d", justify="left")
             b1 = cv.bbox(it1) or (0, gy + 44, 0, gy + 60)
             cv.create_text(tx, b1[3] + 5, text="攻略：" + (g.get("tip", "") or ""), anchor="nw", width=cw - 126, font=self.f_small, fill=DIM, justify="left")
-            self.hits.append((gx, gy, gx + cw, gy + gh, k))
             gi += 1
         y = y + ((gi + cols - 1) // cols) * (gh + gap) + 6
         cv.create_text(32, y + 4, text="中文攻略链接：steamcommunity.com/sharedfiles/filedetails/?id=3127423271  |  bilibili.com/read/mobile?id=25202521", anchor="w", font=self.f_small, fill="#b09aa4")
@@ -414,6 +441,14 @@ class App(tk.Tk):
     def clear_peek(self):
         self.peek = None
         self.peek_job = None
+        self._mtime = None
+        try:
+            self._mtime = os.stat(str(data["save"])).st_mtime_ns
+        except Exception:
+            pass
+        self.last_sync = time.strftime("%H:%M:%S")
+        self.bind("<FocusIn>", self._on_focus)
+        self._poll()
         self.redraw()
 
     def reveal_anchor(self, info):
@@ -437,12 +472,6 @@ class App(tk.Tk):
                     if k == "__back_overview__":
                         self.hint_view = False
                         self.redraw()
-                    elif k in self.data.get("guides", {}):
-                        self.hint_view = False
-                        self.sel = k
-                        self.show_scenes = False
-                        self.cv.yview_moveto(0)
-                        self.redraw()
                     return
             return
         if self.anchor_scene is not None:
@@ -464,13 +493,8 @@ class App(tk.Tk):
                     self.cv.yview_moveto(0)
                     self.redraw()
                     return
-                if k == "__togglescenes__":
-                    self.show_scenes = not self.show_scenes
-                    self.redraw()
-                    return
                 if k != self.sel:
                     self.sel = k
-                    self.show_scenes = False
                     self.cv.yview_moveto(0)
                     self.redraw()
                 return

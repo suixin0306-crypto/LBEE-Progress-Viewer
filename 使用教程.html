@@ -26,7 +26,7 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 <div class="wrap">
 <h1>LBEE 进度查看器 · 使用教程</h1>
 <div class="sub">Little Busters! English Edition（Steam）· 已读文本进度 / 路线攻略查看器 · 作者 Oya4me</div>
-<div><span class="badge">只读存档，不改游戏</span><span class="badge">原生窗口，不用浏览器</span><span class="badge">自动检测 Steam / 存档</span><span class="badge">v2.9</span></div>
+<div><span class="badge">只读存档，不改游戏</span><span class="badge">原生窗口，不用浏览器</span><span class="badge">自动检测 Steam / 存档</span><span class="badge">v3.0</span></div>
 
 <div class="card">
 <h2>① 这是什么</h2>
@@ -44,15 +44,15 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 <h2>② 怎么运行</h2>
 <h3>方式 A：安装包（推荐）</h3>
 <ol>
-<li>双击 <code>LBEE进度查看器_安装包.exe</code></li>
-<li>弹出确认框，点 <b>是(&amp;Y)</b></li>
-<li>自动安装到 <code>%LOCALAPPDATA%\LBEE进度查看器</code>，并在桌面创建快捷方式「LBEE进度查看器」，然后自动启动程序</li>
-<li>以后从桌面快捷方式启动即可</li>
+<li>双击 <code>LBEE进度查看器_安装包.exe</code>，打开安装窗口</li>
+<li>在窗口里可以：选择<b>安装位置</b>（默认 <code>%LOCALAPPDATA%\LBEE进度查看器</code>，可点「浏览…」修改）；勾选<b>创建桌面快捷方式</b>（默认开）、<b>开机自动启动</b>（默认关）、<b>安装完成后立即运行</b>（默认开）</li>
+<li>点「安装」→ 解压文件、按选择创建快捷方式、完成后自动启动</li>
+<li>以后从桌面快捷方式（或安装目录里的 exe）启动即可</li>
 </ol>
-<p class=small>卸载：删除 <code>%LOCALAPPDATA%\LBEE进度查看器</code> 文件夹和桌面快捷方式即可（不写注册表、不改系统）。</p>
+<p class="small">卸载：删除安装目录，以及桌面/开机启动里的「LBEE进度查看器」快捷方式即可（不写注册表、不改系统）。</p>
 <h3>方式 B：压缩包（免安装）</h3>
 <ol>
-<li>把 <code>LBEE进度查看器_v2.9_完整包.zip</code> 解压到任意文件夹</li>
+<li>把 <code>LBEE进度查看器_v3.0_完整包.zip</code> 解压到任意文件夹</li>
 <li>打开 <code>LBEE进度查看器\LBEE进度查看器.exe</code> 即可</li>
 </ol>
 <p class="tip">系统要求：Windows 10/11（自带 .NET / Tk），<b>不需要装 Python</b>。<br>
@@ -84,6 +84,8 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 <li>先显示：路线名、场景数、已读文本数、<b>解锁提示</b>、<b>攻略要点</b>（来自《知识导图笔记》）</li>
 <li>点 <b>「查看该路线的场景列表 →」</b> 才展开场景列表；再点「收起场景列表 ▲」收回</li>
 </ul>
+<h3>自动刷新</h3>
+<ul><li>程序每 2 秒检查一次存档文件 <code>data000.dat</code>，你在游戏里推进剧情后，进度会自动更新，不用重开查看器</li><li>右上角显示「已同步 hh:mm:ss」，是最近一次读取存档的时间</li></ul>
 <h3>场景列表 → 锚点</h3>
 <ul>
 <li>每行：角色头像、场景中文标题、首句、SEEN 编号、锚点 已读/总数、已读/文本数、进度条、百分比</li>
@@ -132,6 +134,6 @@ th{color:var(--dim);font-weight:500;font-size:12px}
 <p class="small">作者：Oya4me　·　本工具为同人进度查看器，仅供学习交流；游戏版权归 Key / VisualArts / Prototype 所有。</p>
 </div>
 
-<div class="foot">© Oya4me · LBEE 进度查看器 v2.9</div>
+<div class="foot">© Oya4me · LBEE 进度查看器 v3.0</div>
 </div>
 </html>
