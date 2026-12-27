@@ -27,12 +27,12 @@
 
 ## 下载安装
 
-到本仓库的 [Releases](../../releases) 下载 **v3.0** 的两个附件：
+到本仓库的 [Releases](../../releases) 下载 **v3.1** 的两个附件：
 
 | 文件 | 用法 |
 |---|---|
-| `LBEE-Progress-Viewer-v3.0-setup.exe` | 双击 → 安装窗口里选安装位置、是否创建桌面快捷方式、是否开机自启动、安装后是否运行 → 点「安装」 |
-| `LBEE-Progress-Viewer-v3.0-portable.zip` | 免安装：解压后运行 `LBEE进度查看器\LBEE进度查看器.exe` |
+| `LBEE-Progress-Viewer-v3.1-setup.exe` | 双击 → 安装窗口里选安装位置、是否创建桌面快捷方式、是否开机自启动、安装后是否运行 → 点「安装」 |
+| `LBEE-Progress-Viewer-v3.1-portable.zip` | 免安装：解压后运行 `LBEE进度查看器\LBEE进度查看器.exe` |
 
 > 程序未签名，Windows 可能提示「无法验证发布者 / 已保护你的电脑」→ 点「更多信息 → 仍要运行」即可。
 > 卸载：删除 `%LOCALAPPDATA%\LBEE进度查看器` 文件夹和桌面快捷方式（不写注册表）。

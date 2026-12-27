@@ -156,6 +156,7 @@ class App(tk.Tk):
         self.hits = []
         self.rowhits = []
         self.anchorthits = []
+        self._anchor_cache = {}
         self.anchor_scene = None
         self.revealed = set()
         self.hint_view = False
@@ -243,6 +244,7 @@ class App(tk.Tk):
             return
         self.data = d
         self.titles = d.get("titles", {})
+        self._anchor_cache = {}
         self.last_sync = time.strftime("%H:%M:%S")
         self.redraw()
 
@@ -358,7 +360,7 @@ class App(tk.Tk):
         cv.create_text(80, y + 15, text="← 返回总览", font=self.f_small, fill="#6f4f5d")
         self.hits.append((28, y, 132, y + 30, "__back_overview__"))
         cv.create_text(150, y + 6, text="线路提示合集", anchor="w", font=self.f_card, fill=INK)
-        cv.create_text(150, y + 28, text="解锁条件 · 中文攻略要点", anchor="w", font=self.f_small, fill=DIM)
+        cv.create_text(150, y + 28, text="解锁条件 + 中文攻略流程（整理自《知识导图笔记》）", anchor="w", font=self.f_small, fill=DIM)
         y += 50
         guides = self.data.get("guides", {})
         groups = {}
@@ -366,26 +368,34 @@ class App(tk.Tk):
             groups.setdefault(r["route"], []).append(r)
         stats = {k: (sum(x["rd"] for x in v), sum(x["tot"] for x in v)) for k, v in groups.items()}
         order = sorted(groups, key=lambda k: -(stats[k][0] / max(stats[k][1], 1)))
-        cols, gap, gh = 3, 14, 140
-        cw = (W - 56 - gap * 2) // 3
-        gi = 0
         for k in order:
             g = guides.get(k)
             if not g:
                 continue
-            gx = 28 + (gi % cols) * (cw + gap)
-            gy = y + (gi // cols) * (gh + gap)
-            self.rr(gx, gy, gx + cw, gy + gh, 14, "#ffffff")
+            gx, gx2 = 28, W - 28
+            rx = gx + 118
+            rw = gx2 - rx - 24
+            top = y
             himg = self.kimg if k == "共通线" else self.imgs.get(k)
             if himg is not None:
-                cv.create_image(gx + 14, gy + 9, image=himg, anchor="nw")
-            tx = gx + 112
-            cv.create_text(tx, gy + 22, text=k, anchor="w", font=self.f_card, fill=INK)
-            it1 = cv.create_text(tx, gy + 44, text=g.get("hint", ""), anchor="nw", width=cw - 126, font=self.f_small, fill="#6f4f5d", justify="left")
-            b1 = cv.bbox(it1) or (0, gy + 44, 0, gy + 60)
-            cv.create_text(tx, b1[3] + 5, text="攻略：" + (g.get("tip", "") or ""), anchor="nw", width=cw - 126, font=self.f_small, fill=DIM, justify="left")
-            gi += 1
-        y = y + ((gi + cols - 1) // cols) * (gh + gap) + 6
+                cv.create_image(gx + 16, y + 12, image=himg, anchor="nw")
+            col = BAR.get(k, ACC)
+            cv.create_oval(rx, y + 22, rx + 12, y + 34, fill=col, outline="")
+            cv.create_text(rx + 20, y + 16, text=k, anchor="nw", font=self.f_card, fill=INK)
+            it = cv.create_text(rx, y + 44, text="解锁条件：" + (g.get("hint") or ""), anchor="nw", width=rw, font=self.f_body, fill="#8a6a78", justify="left")
+            bb = cv.bbox(it) or (0, y + 44, 0, y + 64)
+            cy = bb[3] + 8
+            steps = g.get("steps") or []
+            for ii, st in enumerate(steps):
+                it = cv.create_text(rx, cy, text=f"{ii + 1}. {st}", anchor="nw", width=rw, font=self.f_body, fill=INK, justify="left")
+                bb = cv.bbox(it) or (0, cy, 0, cy + 20)
+                cy = bb[3] + 4
+            bottom = max(cy + 4, y + 118 + 8)
+            bgid = self.rr(gx, top, gx2, bottom, 16, "#ffffff")
+            cv.tag_lower(bgid)
+            self.rr(gx + 8, top + 12, gx + 13, bottom - 12, 3, col)
+            y = bottom + 12
+        y += 6
         cv.create_text(32, y + 4, text="中文攻略链接：steamcommunity.com/sharedfiles/filedetails/?id=3127423271  |  bilibili.com/read/mobile?id=25202521", anchor="w", font=self.f_small, fill="#b09aa4")
         cv.create_text(32, y + 26, text="攻略流程参考：Oya4me 的【知识导图笔记】  https://qfile.qq.com/q/CFzFjiQC9q", anchor="w", font=self.f_small, fill="#b09aa4")
         self._bottom = y + 50
@@ -441,14 +451,6 @@ class App(tk.Tk):
     def clear_peek(self):
         self.peek = None
         self.peek_job = None
-        self._mtime = None
-        try:
-            self._mtime = os.stat(str(data["save"])).st_mtime_ns
-        except Exception:
-            pass
-        self.last_sync = time.strftime("%H:%M:%S")
-        self.bind("<FocusIn>", self._on_focus)
-        self._poll()
         self.redraw()
 
     def reveal_anchor(self, info):
@@ -481,7 +483,13 @@ class App(tk.Tk):
                     return
             for x1, y1, x2, y2, k in self.hits:
                 if x1 <= x <= x2 and y1 <= y <= y2 and k == "__back__":
-                    self.clear_peek()
+                    if self.peek_job is not None:
+                        try:
+                            self.after_cancel(self.peek_job)
+                        except Exception:
+                            pass
+                    self.peek = None
+                    self.peek_job = None
                     self.anchor_scene = None
                     self.redraw()
                     return
@@ -515,7 +523,11 @@ class App(tk.Tk):
         sn = self.titles.get(scene, {}).get("snippet", "")
         cv.create_text(166, y + 28, text=((sn + "  ·  ") if sn else "") + scene, anchor="w", font=self.f_small, fill=DIM)
         y += 52
-        data = collect_anchors(self.data, scene)
+        if scene in self._anchor_cache:
+            data = self._anchor_cache[scene]
+        else:
+            data = collect_anchors(self.data, scene)
+            self._anchor_cache[scene] = data
         self.anchorthits = []
         if not data:
             cv.create_text(40, y, text="该场景没有分支锚点（不是选择枝所在的分支点）。", anchor="w", font=self.f_body, fill=DIM)
