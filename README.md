@@ -31,7 +31,7 @@
 
 | 文件 | 用法 |
 |---|---|
-| `LBEE-Progress-Viewer-v3.0-setup.exe` | 双击 → 弹窗点「是」→ 自动安装到 `%LOCALAPPDATA%\LBEE进度查看器`、创建桌面快捷方式并启动 |
+| `LBEE-Progress-Viewer-v3.0-setup.exe` | 双击 → 安装窗口里选安装位置、是否创建桌面快捷方式、是否开机自启动、安装后是否运行 → 点「安装」 |
 | `LBEE-Progress-Viewer-v3.0-portable.zip` | 免安装：解压后运行 `LBEE进度查看器\LBEE进度查看器.exe` |
 
 > 程序未签名，Windows 可能提示「无法验证发布者 / 已保护你的电脑」→ 点「更多信息 → 仍要运行」即可。
