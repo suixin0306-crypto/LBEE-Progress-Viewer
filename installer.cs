@@ -12,7 +12,7 @@ class InstallForm : Form {
 
     public InstallForm() {
         Text = "LBEE 进度查看器 · 安装";
-        ClientSize = new Size(540, 312);
+        ClientSize = new Size(540, 344);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = false;
@@ -46,13 +46,13 @@ class InstallForm : Form {
         Controls.Add(chkAuto);
         Controls.Add(chkRun);
 
-        var tip = new Label { Text = "只会把程序文件解压到上面的目录，不会修改游戏文件或存档。\n卸载：删除安装目录及快捷方式即可。", ForeColor = Color.Gray, AutoSize = true, Location = new Point(20, 240) };
+        var tip = new Label { Text = "只会把程序文件解压到上面的目录，不会修改游戏文件或存档。\n卸载：删除安装目录及快捷方式即可。", ForeColor = Color.Gray, AutoSize = true, Location = new Point(20, 238) };
         Controls.Add(tip);
 
-        var ok = new Button { Text = "安装", Location = new Point(334, 264), Width = 86, Height = 32, BackColor = Color.FromArgb(199, 88, 126), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        var ok = new Button { Text = "安装", Location = new Point(332, 292), Width = 88, Height = 36, BackColor = Color.FromArgb(199, 88, 126), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
         ok.Click += (s, e) => DoInstall();
         Controls.Add(ok);
-        var cancel = new Button { Text = "取消", Location = new Point(430, 264), Width = 86, Height = 32 };
+        var cancel = new Button { Text = "取消", Location = new Point(430, 292), Width = 88, Height = 36 };
         cancel.Click += (s, e) => Close();
         Controls.Add(cancel);
         AcceptButton = ok;
